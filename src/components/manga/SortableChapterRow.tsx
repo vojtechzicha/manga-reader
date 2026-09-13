@@ -10,7 +10,7 @@ interface SortableChapterRowProps {
   isSelected: boolean
   isGhostDrag: boolean
   onSelect: (chapterId: string, checked: boolean) => void
-  onRowClick: (chapterId: string, event: React.MouseEvent) => void
+  onRowClick: (chapterId: string, modifiers: { shiftKey: boolean }) => void
   onMarkRead: (chapterId: string, asRead: boolean) => void
   onHide: (chapterId: string) => void
   disabled: boolean
@@ -68,7 +68,7 @@ export function SortableChapterRow({
         const target = e.target as HTMLElement
         if (target.closest('button, a, input, [data-drag-handle]')) return
         e.preventDefault()
-        onRowClick(chapter._id, e)
+        onRowClick(chapter._id, { shiftKey: e.shiftKey })
       }}
       className={`
         grid grid-cols-[auto_auto_1fr_auto_auto_auto] gap-4 p-3 items-center
@@ -83,7 +83,19 @@ export function SortableChapterRow({
         <input
           type="checkbox"
           checked={isSelected}
-          onChange={(e) => onSelect(chapter._id, e.target.checked)}
+          onChange={(e) => {
+            // Shift+click on the checkbox extends the selection from the last
+            // anchor, the same as shift+click on the row body. React fires
+            // onChange from the underlying click event, so the modifier state
+            // is available on the native event.
+            const native = e.nativeEvent as MouseEvent
+            if (native.shiftKey) {
+              window.getSelection()?.removeAllRanges()
+              onRowClick(chapter._id, { shiftKey: true })
+              return
+            }
+            onSelect(chapter._id, e.target.checked)
+          }}
           className="w-4 h-4 cursor-pointer"
         />
       </div>

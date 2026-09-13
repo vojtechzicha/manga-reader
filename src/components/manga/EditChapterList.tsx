@@ -122,12 +122,16 @@ export function EditChapterList({ chapters: initialChapters, mangaSlug }: EditCh
     })
   }, [chapters])
 
+  // Handles selection clicks from anywhere on a row, including the row's
+  // checkbox. Only the shift/ctrl/meta state matters, so callers pass that
+  // rather than the event itself (checkbox selection arrives as a change
+  // event, which is not a React.MouseEvent).
   const handleRowClick = useCallback(
-    (chapterId: string, event: React.MouseEvent) => {
+    (chapterId: string, modifiers: { shiftKey: boolean }) => {
       const clickedIndex = chapters.findIndex((ch) => ch._id === chapterId)
       if (clickedIndex === -1) return
 
-      if (event.shiftKey) {
+      if (modifiers.shiftKey) {
         // Clear browser text selection caused by shift+click
         window.getSelection()?.removeAllRanges()
 
