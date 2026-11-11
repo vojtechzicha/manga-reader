@@ -27,6 +27,7 @@ export function ImageViewer({
 
   const handleLoad = useCallback((index: number) => {
     setLoaded((prev) => {
+      if (prev.has(index)) return prev
       const next = new Set(prev)
       next.add(index)
       return next
@@ -132,22 +133,30 @@ export function ImageViewer({
             imageRefs.current[index] = el
           }}
         >
-          {/* Skeleton placeholder — visible until image loads */}
-          {!loaded.has(index) && (
-            <div
-              className="w-full border-2 border-[var(--manga-border)] bg-[var(--manga-white)] overflow-hidden"
-              style={{ aspectRatio: '2/3' }}
-            >
-              <div className="absolute inset-0 manga-skeleton" />
-            </div>
-          )}
-          <img
-            src={imgSrc}
-            alt={`${altText} ${index + 1}`}
-            className={`max-w-full ${loaded.has(index) ? '' : 'absolute invisible'}`}
-            loading={index > 2 ? 'lazy' : 'eager'}
-            onLoad={() => handleLoad(index)}
-          />
+          {/* Image is always visible so it renders progressively while downloading;
+              the wrapper only reserves space with a skeleton until it finishes. */}
+          <div
+            className={
+              loaded.has(index) ? '' : 'min-h-[50vh] manga-skeleton'
+            }
+          >
+            <img
+              src={imgSrc}
+              alt={`${altText} ${index + 1}`}
+              className="max-w-full"
+              loading="eager"
+              decoding="async"
+              fetchPriority={
+                Math.abs(index - initialImageIndex) <= 2 ? 'high' : 'auto'
+              }
+              ref={(img) => {
+                // Cached images can finish before hydration attaches onLoad
+                if (img?.complete && img.naturalWidth > 0) handleLoad(index)
+              }}
+              onLoad={() => handleLoad(index)}
+              onError={() => handleLoad(index)}
+            />
+          </div>
         </div>
       ))}
     </div>
