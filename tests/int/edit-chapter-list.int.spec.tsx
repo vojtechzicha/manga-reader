@@ -13,7 +13,6 @@ vi.mock('@/app/(frontend)/actions/manga', () => ({
   markAllChaptersAction: vi.fn(),
   reorderChaptersAction: vi.fn(),
   resyncMangaAction: vi.fn(),
-  dedupMangaAction: vi.fn(),
   deleteMangaAction: vi.fn(),
 }))
 

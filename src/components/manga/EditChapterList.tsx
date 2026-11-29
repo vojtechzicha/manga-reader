@@ -30,7 +30,6 @@ import {
   markAllChaptersAction,
   reorderChaptersAction,
   resyncMangaAction,
-  dedupMangaAction,
   deleteMangaAction,
 } from '@/app/(frontend)/actions/manga'
 
@@ -47,7 +46,6 @@ const ACTION_MESSAGES = {
   'mark-all-unread': 'Marking all as unread...',
   'show-all': 'Restoring chapters...',
   'resync': 'Resyncing manga...',
-  'dedup': 'Removing duplicates...',
   'delete': 'Deleting manga...',
 } as const
 
@@ -356,14 +354,6 @@ export function EditChapterList({ chapters: initialChapters, mangaSlug }: EditCh
     })
   }, [mangaSlug])
 
-  const handleDedup = useCallback(() => {
-    setPendingAction('dedup')
-    startTransition(async () => {
-      await dedupMangaAction(mangaSlug)
-      setPendingAction(null)
-    })
-  }, [mangaSlug])
-
   const handleDeleteConfirm = useCallback(() => {
     setShowDeleteConfirm(false)
     setPendingAction('delete')
@@ -484,9 +474,6 @@ export function EditChapterList({ chapters: initialChapters, mangaSlug }: EditCh
         </Button>
         <Button variant="ghost" size="sm" onClick={handleShowAll} disabled={isPending}>
           Show All & Reset Order
-        </Button>
-        <Button variant="ghost" size="sm" onClick={handleDedup} disabled={isPending}>
-          Dedup
         </Button>
         <Button variant="ghost" size="sm" onClick={handleResync} disabled={isPending}>
           Resync

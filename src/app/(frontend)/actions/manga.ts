@@ -14,7 +14,6 @@ import {
   markAllChaptersAsSeen,
   reorderChapters,
   resyncManga,
-  dedupManga,
   updateReadProgress,
   deleteManga,
 } from '@/lib/manga/queries'
@@ -145,15 +144,6 @@ export async function reorderChaptersAction(
 export async function resyncMangaAction(mangaPath: string) {
   await requireAuth()
   await resyncManga(mangaPath)
-  revalidatePath(`/manga/${mangaPath}/edit`)
-}
-
-/**
- * Request deduplication for a manga
- */
-export async function dedupMangaAction(mangaPath: string) {
-  await requireAuth()
-  await dedupManga(mangaPath)
   revalidatePath(`/manga/${mangaPath}/edit`)
 }
 
