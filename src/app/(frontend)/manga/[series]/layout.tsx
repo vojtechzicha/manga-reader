@@ -30,7 +30,12 @@ export default async function MangaLayout({ children, params }: MangaLayoutProps
   const [relatedByGenre, relatedByAuthor, thumbnailUrl] = await Promise.all([
     getRelatedMangasByGenre(series),
     getRelatedMangasByAuthor(series),
-    getThumbnailUrl(session.accessToken, series),
+    // A missing cover (the extractor's thumbnail download can fail) must not
+    // take the whole series page down.
+    getThumbnailUrl(session.accessToken, series).catch((error) => {
+      console.error('Failed to get thumbnail for', series, error)
+      return null
+    }),
   ])
 
   // Serialize for client components
@@ -53,11 +58,13 @@ export default async function MangaLayout({ children, params }: MangaLayoutProps
             {/* Cover Panel */}
             <div className="flex-shrink-0 flex justify-center lg:justify-start">
               <div className="manga-panel manga-panel-hover manga-cover w-56 h-80 !bg-[#1a1a1a] flex items-center justify-center">
-                <img
-                  src={thumbnailUrl}
-                  alt={`${details.meta.name} cover`}
-                  className="max-w-full max-h-full object-contain"
-                />
+                {thumbnailUrl && (
+                  <img
+                    src={thumbnailUrl}
+                    alt={`${details.meta.name} cover`}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                )}
               </div>
             </div>
 
