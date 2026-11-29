@@ -621,16 +621,6 @@ export async function resyncManga(mangaPath: string): Promise<void> {
 }
 
 /**
- * Request deduplication for a manga
- */
-export async function dedupManga(mangaPath: string): Promise<void> {
-  await getMangasCollection().updateOne(
-    { 'request.slug': mangaPath },
-    { $set: { dedupRequest: true } }
-  )
-}
-
-/**
  * Mark manga for deletion: flag the manga document and remove the
  * corresponding manga-request from Payload. The /api/requests endpoint
  * surfaces flagged manga so the extractor can delete them on its next run.

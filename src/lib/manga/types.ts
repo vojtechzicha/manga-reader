@@ -29,7 +29,6 @@ export interface Manga {
   thumbnail?: Buffer
   lastSync?: Date
   lastSyncWithUpdate?: Date
-  dedupRequest?: boolean
   mangaToBeDeleted?: boolean
 }
 
