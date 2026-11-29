@@ -15,8 +15,8 @@ Built with [Next.js](https://nextjs.org), [Payload CMS](https://payloadcms.com),
 
 ## Prerequisites
 
-- Node.js 20+
-- pnpm 9+
+- Node.js 22.23+, 24.22+ or 26.13+
+- pnpm 12 (pinned in `package.json#packageManager`; on Vercel set `ENABLE_EXPERIMENTAL_COREPACK=1` so the build uses it)
 - MongoDB instance
 - Azure Entra app registration (for Microsoft OAuth + OneDrive access)
 - OneDrive folder with manga images (populated by a separate extractor tool)

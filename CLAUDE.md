@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 pnpm dev              # Start dev server (port 3000)
 pnpm build            # Production build
-pnpm lint             # ESLint (next/core-web-vitals + next/typescript)
+pnpm lint             # ESLint over the whole repo (next/core-web-vitals + next/typescript flat configs)
 pnpm test             # Run all tests (integration + e2e)
 pnpm test:int         # Integration tests only (vitest)
 pnpm test:e2e         # E2E tests only (playwright, starts dev server)
@@ -21,7 +21,7 @@ cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts 
 
 ## Architecture
 
-**Stack:** Next.js 15 (App Router) + Payload CMS 3 + MongoDB + Microsoft OAuth + OneDrive (Microsoft Graph API) + Tailwind CSS 4. Package manager is pnpm. ESM modules throughout.
+**Stack:** Next.js 16 (App Router, Turbopack) + Payload CMS 3 + MongoDB + Microsoft OAuth + OneDrive (Microsoft Graph API) + Tailwind CSS 4. Package manager is pnpm. ESM modules throughout.
 
 ### Route groups
 
@@ -64,7 +64,7 @@ pnpm test:int         # All integration tests must pass
 - TypeScript strict mode, `@typescript-eslint/no-explicit-any` is warn (not error)
 - Unused variables prefixed with `_` are allowed
 - Prettier: single quotes, trailing commas
-- ESLint ignores `.next/` directory
+- ESLint ignores `.next/` and the generated `src/payload-types.ts`; integration tests that boot Payload (`api`, `manga-requests-access`) need `PAYLOAD_SECRET` and a reachable `DATABASE_URI`
 - Use `<a>` (not `<Link>`) for API route navigation (e.g. `/api/auth/login`) — add `eslint-disable-next-line @next/next/no-html-link-for-pages`
 - `<img>` is used intentionally for dynamic OneDrive images (not `next/image`) — these produce warnings, not errors
 - Use `&ldquo;`/`&rdquo;` for quotes in JSX text content (not literal `"`)
