@@ -12,11 +12,15 @@ export const MangaRequests: CollectionConfig = {
     description: 'Manga download requests for the mangago-downloader',
     listSearchableFields: ['slug', 'url', 'meta.source.name'],
   },
+  // Only signed-in admins (the Microsoft OAuth strategy in Users sets req.user
+  // for ADMIN_EMAILS only). The extractor reads the list through the custom
+  // /api/requests endpoint, and the reader's own calls use the Local API,
+  // which bypasses these rules.
   access: {
-    read: () => true,
-    create: () => true,
-    update: () => true,
-    delete: () => true,
+    read: ({ req }) => Boolean(req.user),
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
   },
   fields: [
     {
